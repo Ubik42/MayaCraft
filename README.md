@@ -1,11 +1,83 @@
 # MayaCraft
 
-> Maya 2025 中文原生绑定与动画 Hero · `workspaceControl + PySide6 + QPainter`
+MayaCraft 是一套面向 Autodesk Maya 2025 的中文角色绑定与动画工具，以可停靠的 `workspaceControl` 面板（PySide6 + QPainter）嵌入 Maya。它面向绑定师、动画师和技术美术，覆盖身体/面部绑定、蒙皮权重诊断、FK/IK 匹配、Twist/Bendy 形变、动画重定向与接触 IK；关键写操作都按“预览 → 应用 → 读回验证 → Undo”执行。
 
-当前版本、稳定能力、legacy 边界与正在开发的 Bendy Hero 统一见
-[`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md)。逐批开发记录只保留为历史证据，不作为当前状态入口。
+> **English summary.** MayaCraft is a Chinese-language character rigging and animation toolkit for Autodesk Maya 2025 (Python 3.11, PySide6, QPainter), docked as a `workspaceControl`. It includes a declarative Rig Graph builder (FK / RP IK / pole / FK-IK blend), seamless FK/IK matching and space switching, quaternion twist distribution, Bendy limb arcs, a skinCluster weight diagnostics view (Deformation MRI) with skin mirroring, motion trajectory analysis, and pose/clip retargeting with contact IK on animation layers. Every scene write is previewed, verified by read-back and undoable in one chunk.
 
-## 展示版速览
+当前版本 2.3.0（2026-08-30），之后没有继续开发。当前状态见 [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md)，逐批开发记录只作为历史证据。
+
+## 安装与快速开始（Install / Quick Start）
+
+### 环境
+
+- Autodesk Maya 2025；
+- Maya 自带 Python 3.11、PySide6 与 shiboken6；
+- Face 标签页额外依赖 PyMEL；未安装时仅该页显示依赖诊断，不影响其余标签页；
+
+### 一键安装（推荐）
+
+在 PowerShell 中先做零写入预览：
+
+```powershell
+.\install\install_maya2025.ps1 -Preview
+```
+
+确认路径后执行安装：
+
+```powershell
+.\install\install_maya2025.ps1
+```
+
+脚本只会在当前用户的 `Documents\maya\2025\modules` 写入一个 `MayaCraft.mod`，随后立即读回验证；
+不会复制仓库、修改 Maya 安装目录或启动 Maya。移动仓库后重新运行脚本即可更新路径。
+
+安装后重启 Maya 2025，在 Script Editor 的 Python 标签页运行：
+
+```python
+import MayaCraft.launch as launch
+launch.run()
+```
+
+### 手动放置仓库
+
+将仓库父目录加入 Maya 的 Python 搜索路径。假设目录为：
+
+```text
+D:\tools\MayaCraft\
+```
+
+则需要让 `D:\tools` 位于 `PYTHONPATH`，然后在 Maya Script Editor 的 Python 标签页运行：
+
+```python
+import MayaCraft.launch as launch
+launch.run()
+```
+
+重复运行会先清理旧的 `MayaCraftWorkspaceControl`，再创建新的可停靠面板。普通艺术家会话不会自动重载全部模块；源码开发时可显式使用：
+
+```python
+launch.run(development=True)
+```
+
+每个旧模块独立加载。某个可选依赖或功能模块失败时，故障页会显示完整诊断，Character Workspace 和其余模块仍可使用。
+
+## 演示场景与最短成功路径（Demo）
+
+仓库内置六套由 Maya 2025 确定性脚本自行合成的场景，不包含授权不明的第三方角色资产：
+
+- 标准弯曲手臂 FK→IK 成功场景；
+- IK 控制器通道锁定的预检阻断场景；
+- 胸腔带动画的关键帧 Space Switch 场景；
+- 左前臂 90° quaternion Twist 能量塑形场景；
+- 左臂 Bendy 形变弧场、体积保持与 Twist 子层组合场景；
+- 缺少胸腔、头部和四肢语义的残缺骨架场景。
+
+从 `demo/scenes/mayacraft_match_success.ma` 开始，在第 12 帧打开左侧“绑”工作区，点击
+“预览 FK → IK”再点击“应用并在当前帧设键”，即可完成最短演示。素材说明见
+[`demo/README.md`](demo/README.md)，完整操作见 [`docs/使用教程.md`](docs/使用教程.md)，录屏顺序见
+[`docs/演示录制脚本.md`](docs/演示录制脚本.md)。
+
+## 界面截图（Screenshots）
 
 这一版主动收口长线研发，目标是形成可以直接录屏、面试讲解和现场操作的完整演示，而不是继续堆放
 尚未闭环的按钮。核心路径均连接真实 Maya 场景，关键写操作遵循“预览 → 应用 → 读回验证 → Undo”。
@@ -63,12 +135,6 @@ Swing，再通过 quaternion slerp 分配。弯肘、抬臂等 Swing 不会错�
 以上绑定匹配高清图由 Maya 2025 自带的同版本 `mayapy + PySide6` 直接渲染生产 Widget；不是另画的设计稿。
 真实 Maya `workspaceControl` 的启动、重复打开、热重载和关闭清理另由隐藏 GUI 测试验证。
 
-MayaCraft 面向国内企业展示与中文制作团队，主界面默认使用简体中文；Maya、FK/IK、RBF、Pose、
-skinCluster 等必要行业术语按语境保留。原生 Qt 启动时会显式注册 CJK 字体，确保 Maya 2025 与
-后台 mayapy 截图中的中文一致显示。
-
-面向 Autodesk Maya 2025 的专业角色绑定与动画工具。MayaCraft 聚焦身体/面部绑定、蒙皮、动画制作、重定向和制作可视化，不再承载通用 TD 与节点诊断功能。当前展示版本只支持 Maya 2025、Python 3.11、PySide6 与 shiboken6，不维护多前端兼容矩阵。
-
 产品方向和历史开发记录见 `docs/DEVELOPMENT_PLAN.md`；当前状态以 `docs/PROJECT_STATUS.md` 为准。当前组合展示已完成 Living Rig Canvas 1.0 与 Deformation MRI v0：真实 DAG 交互、多角色 Session、Rig Module Spectrum、skinCluster 热力诊断和可撤销归一化修复。
 
 新的 Rig Graph 编译内核正在替换 legacy `RigBuilder`：版本化 Module/Socket/Node 声明、
@@ -76,7 +142,6 @@ control/deform/delivery 分层、结构 diff、增量 Build、全图读回验证
 节点声明之外还拥有独立的物理行为声明；首批真实 FK 控制曲线、形变关节和矩阵驱动网络已经落地，
 断开连接会被识别为行为漂移，而不是继续相信旧 metadata；
 旧构建页仍保留为行为参考，不把它的“捕获异常后继续”视为生产完成态。
-
 ## 当前 Character Workspace
 
 MayaCraft 启动后以 `workspaceControl` 嵌入 Maya。首页已经改为角色驱动的
@@ -238,70 +303,6 @@ MRI 可视层直接读取 MFnMesh 世界坐标和三角拓扑，通过 host-inde
 
 界面中的 Delta Mush 按钮目前为禁用状态，不列为已完成功能。
 
-## 安装与启动
-
-### 环境
-
-- Autodesk Maya 2025；
-- Maya 自带 Python 3.11、PySide6 与 shiboken6；
-- Face 标签页额外依赖 PyMEL；未安装时仅该页显示依赖诊断，不影响其余标签页；
-
-### 一键安装（推荐）
-
-在 PowerShell 中先做零写入预览：
-
-```powershell
-.\install\install_maya2025.ps1 -Preview
-```
-
-确认路径后执行安装：
-
-```powershell
-.\install\install_maya2025.ps1
-```
-
-脚本只会在当前用户的 `Documents\maya\2025\modules` 写入一个 `MayaCraft.mod`，随后立即读回验证；
-不会复制仓库、修改 Maya 安装目录或启动 Maya。移动仓库后重新运行脚本即可更新路径。
-
-### 手动放置仓库
-
-将仓库父目录加入 Maya 的 Python 搜索路径。假设目录为：
-
-```text
-D:\tools\MayaCraft\
-```
-
-则需要让 `D:\tools` 位于 `PYTHONPATH`，然后在 Maya Script Editor 的 Python 标签页运行：
-
-```python
-import MayaCraft.launch as launch
-launch.run()
-```
-
-重复运行会先清理旧的 `MayaCraftWorkspaceControl`，再创建新的可停靠面板。普通艺术家会话不会自动重载全部模块；源码开发时可显式使用：
-
-```python
-launch.run(development=True)
-```
-
-每个旧模块独立加载。某个可选依赖或功能模块失败时，故障页会显示完整诊断，Character Workspace 和其余模块仍可使用。
-
-## 演示素材与最短成功路径
-
-仓库内置六套由 Maya 2025 确定性脚本自行合成的场景，不包含授权不明的第三方角色资产：
-
-- 标准弯曲手臂 FK→IK 成功场景；
-- IK 控制器通道锁定的预检阻断场景；
-- 胸腔带动画的关键帧 Space Switch 场景；
-- 左前臂 90° quaternion Twist 能量塑形场景；
-- 左臂 Bendy 形变弧场、体积保持与 Twist 子层组合场景；
-- 缺少胸腔、头部和四肢语义的残缺骨架场景。
-
-从 `demo/scenes/mayacraft_match_success.ma` 开始，在第 12 帧打开左侧“绑”工作区，点击
-“预览 FK → IK”再点击“应用并在当前帧设键”，即可完成最短演示。素材说明见
-[`demo/README.md`](demo/README.md)，完整操作见 [`docs/使用教程.md`](docs/使用教程.md)，录屏顺序见
-[`docs/演示录制脚本.md`](docs/演示录制脚本.md)。
-
 ## 工程结构
 
 ```text
@@ -345,3 +346,9 @@ docs/DEVELOPMENT_PLAN.md  产品边界、研究议程与分阶段开发计划
 验证器只操作它启动的新 Maya 进程，成功后自动退出并在 `tests/artifacts/` 写入 JSON
 报告和宿主截图。Hero Prototype 的逐项证据与未满足项见
 `docs/HERO_PROTOTYPE_AUDIT.md`。
+
+## 许可（License）
+
+- 本仓库目前没有开源许可证。
+- `files/Rigged/` 中的示例模型与贴图不是 MayaCraft 自有资产，署名见各目录的 `credit.txt`，二次使用前请阅读。
+- 问题反馈请在本仓库提交 Issue。
