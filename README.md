@@ -349,6 +349,6 @@ docs/DEVELOPMENT_PLAN.md  产品边界、研究议程与分阶段开发计划
 
 ## 许可（License）
 
-- 本仓库目前没有开源许可证。
+- 本仓库代码以 [MIT 许可](LICENSE) 发布。
 - `files/Rigged/` 中的示例模型与贴图不是 MayaCraft 自有资产，署名见各目录的 `credit.txt`，二次使用前请阅读。
 - 问题反馈请在本仓库提交 Issue。
